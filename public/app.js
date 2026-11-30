@@ -421,6 +421,7 @@
     });
     var st = document.getElementById('svarstext');
     st.hidden = true; st.textContent = '';
+    document.getElementById('nastarad').innerHTML = '';
     rita();
     säg(u.fraga);
     if (window.skolappar && window.skolappar.event) {
@@ -449,11 +450,11 @@
       st.textContent = 'Nästan. ' + u.forklaring;
       felLjud(); säg('Nästan. ' + u.forklaring);
     }
-    var rad = document.getElementById('svar');
+    var rad = document.getElementById('nastarad');
+    rad.innerHTML = '';
     var nk = document.createElement('button');
     nk.type = 'button';
     nk.className = 'spela';
-    nk.style.cssText = 'flex:1 1 100%;max-width:none;min-height:60px;font-size:19px;margin-top:2px';
     nk.textContent = (S.i + 1 < UPP.length && UPP[S.i + 1].niva === u.niva) ? 'Nästa' : 'Fortsätt';
     nk.addEventListener('click', nasta);
     rad.appendChild(nk);
