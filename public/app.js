@@ -108,7 +108,8 @@
   function vikt(cx, cy, b, c, lyft) {
     var w = b * 0.9, h = b * 0.62;
     g.fillStyle = c.krita; rr(cx - w / 2, cy - h - (lyft || 0), w, h, 10); g.fill();
-    g.fillStyle = '#fff'; g.font = '700 ' + Math.round(b * 0.3) + 'px Helvetica, Arial';
+    g.fillStyle = '#fff';
+    g.font = '700 ' + Math.round(Math.min(b * 0.3, w / 4.6)) + 'px Helvetica, Arial';
     g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText('1000 kg', cx, cy - h / 2 - (lyft || 0));
   }
@@ -149,70 +150,90 @@
   }
 
   function ritaRigg(vald, c) {
-    var b = Math.min(W * 0.46, H * 0.56);
-    var by = H * 0.9;
+    var b = Math.min(W * 0.46, H * 0.4);
+    var by = H * 0.88;                      // marken
     mark(c, by);
-    var skev = S.svarat && !S.ratt ? 0.16 : 0;
+    var fs = b * 0.8;                       // ramens sida
+    var fot = by - b * 0.42;                // ramens underkant (på stöden)
+    var topp = fot - fs;                    // ramens överkant
+    // två raka stöd från marken upp till ramen
+    bjälke(W / 2 - fs * 0.5, by, W / 2 - fs * 0.5, fot, 9, c.damp);
+    bjälke(W / 2 + fs * 0.5, by, W / 2 + fs * 0.5, fot, 9, c.damp);
+    // ramen – vid fel svar viker den sig (skjuvning), stöden står kvar
+    var skev = S.svarat && !S.ratt ? 0.14 : 0;
     g.save();
-    g.translate(W / 2, by);
-    g.rotate(skev);
-    g.translate(-W / 2, -by);
-    // två stöd
-    bjälke(W / 2 - b * 0.62, by, W / 2 - b * 0.48, by - b * 0.55, 8, c.damp);
-    bjälke(W / 2 + b * 0.62, by, W / 2 + b * 0.48, by - b * 0.55, 8, c.damp);
-    // ram
-    if (vald) {
-      struktur(W / 2, by - b * 0.55 - b / 2, b * 0.92, vald.ikon, 0, c);
-    } else {
-      ring(W / 2 - b * 0.5, by - b * 0.55 - b, b, b, c.linje, 4);
-      g.fillStyle = c.damp; g.font = '600 ' + Math.round(b * 0.22) + 'px Helvetica, Arial';
-      g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText('?', W / 2, by - b * 0.55 - b / 2);
+    if (skev) {                       // ramen tippar när den saknar stag
+      g.translate(W / 2, fot);
+      g.rotate(skev);
+      g.translate(-W / 2, -fot);
     }
-    // vikten ovanpå
-    var topp = vald ? by - b * 0.55 - b : by - b * 1.6;
-    var lyft = S.svarat && !S.ratt ? b * 0.12 : 0;
-    vikt(W / 2, topp - 10 + lyft, b * 0.72, c, 0);
+    if (vald) {
+      struktur(W / 2, topp + fs / 2, fs, vald.ikon, 0, c);
+    } else {
+      ring(W / 2 - fs / 2, topp, fs, fs, c.linje, 4);
+      g.fillStyle = c.damp; g.font = '600 ' + Math.round(fs * 0.42) + 'px Helvetica, Arial';
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText('?', W / 2, topp + fs / 2);
+    }
+    // vikten vilar på ramens överkant (följer med när ramen tippar)
+    vikt(W / 2, topp - 6, b * 0.62, c, 0);
     g.restore();
-    if (!S.svarat) pilNer(W / 2, topp - b * 0.5, b * 0.35, c);
+    if (!S.svarat) pilNer(W / 2, topp - b * 0.62 - 22, b * 0.3, c);
   }
 
   function ritaKonsol(vald, c) {
-    var b = Math.min(W * 0.38, H * 0.58);
-    var vx = W * 0.2, vy0 = H * 0.16, vy1 = H * 0.92;
-    g.fillStyle = c.linje; g.fillRect(vx - b * 0.16, vy0, b * 0.16, vy1 - vy0);
-    var hx = vx, hy = H * 0.6;
-    // hylla
-    bjälke(hx, hy, hx + b * 1.1, hy, 10, S.svarat && !S.ratt ? c.accent : c.krita);
-    // bok
+    var b = Math.min(W * 0.34, H * 0.44);
+    var vx = W * 0.22;                      // väggens framkant
+    var hy = H * 0.44;                      // hyllans överkant
+    var langd = b * 1.5;                    // hur långt hyllan sticker ut
+    // vägg
+    g.fillStyle = c.linje;
+    g.fillRect(vx - b * 0.2, H * 0.06, b * 0.2, H * 0.88);
+    // hyllan viker sig ner vid fel svar
+    var sag = S.svarat && !S.ratt ? 0.18 : 0;
+    g.save();
+    g.translate(vx, hy);
+    g.rotate(sag);
+    g.translate(-vx, -hy);
+    bjälke(vx, hy, vx + langd, hy, 11, c.krita);
+    // boken på hyllan
+    var bw = b * 0.5, bh = b * 0.44;
     g.fillStyle = '#fff'; g.strokeStyle = c.krita; g.lineWidth = 3;
-    rr(hx + b * 0.5, hy - b * 0.42, b * 0.42, b * 0.4, 6); g.fill(); g.stroke();
-    if (vald) {
-      g.save();
-      if (vald.ikon === 'vinkel') {
-        bjälke(hx, hy, hx, hy + b * 0.55, 9, c.accent);
-        bjälke(hx, hy + b * 0.55, hx + b * 0.35, hy + b * 0.55, 9, c.accent);
-      } else {
-        bjälke(hx, hy, hx, hy + b * 0.55, 9, c.accent);
-        bjälke(hx, hy, hx + b * 0.55, hy + b * 0.55, 9, c.accent);
-        bjälke(hx, hy, hx + b * 0.55, hy + b * 0.55, 9, c.accent);
-      }
-      g.restore();
+    rr(vx + langd * 0.46, hy - bh - 7, bw, bh, 6); g.fill(); g.stroke();
+    // konsolen under hyllan
+    var ik = vald ? vald.ikon : 'vinkel';
+    var lw = Math.max(7, b * 0.075);
+    if (ik === 'konsol') {
+      // triangel: ner på väggen och snedstag ut till hyllans ände
+      bjälke(vx, hy, vx, hy + b * 0.95, lw, c.accent);
+      bjälke(vx, hy + b * 0.95, vx + langd * 0.82, hy, lw, c.accent);
+    } else {
+      // rak vinkel: kort bygel rakt ner, inget som tar upp kraften
+      bjälke(vx, hy, vx, hy + b * 0.42, lw, c.accent);
+      bjälke(vx, hy + b * 0.42, vx + langd * 0.26, hy + b * 0.42, lw, c.accent);
     }
+    g.restore();
   }
 
   function ritaBro(vald, c) {
-    var b = Math.min(W * 0.5, H * 0.42);
-    var gy = H * 0.86, left = W * 0.5 - b * 0.8, right = W * 0.5 + b * 0.8;
+    var b = Math.min(W * 0.42, H * 0.34);   // ramens sida
+    var gy = H * 0.78;                      // landfästenas överkant
+    var left = W / 2 - b / 2, right = W / 2 + b / 2;
+    // landfästen som ramen vilar på
     g.fillStyle = c.linje;
-    g.fillRect(0, gy, left - b * 0.2, H - gy);
-    g.fillRect(right + b * 0.2, gy, W - right - b * 0.2, H - gy);
-    // brofack
-    var bx = (left + right) / 2, by = gy - b * 0.15;
-    if (vald) struktur(bx, by - b / 2, b, vald.ikon, S.svarat && !S.ratt ? 0.1 : 0, c);
-    // lasten
-    vikt(bx + b * 0.1, by - b - 12, b * 0.6, c);
-    g.strokeStyle = c.linje; g.lineWidth = 3;
+    g.fillRect(0, gy, left, H - gy);
+    g.fillRect(right, gy, W - right, H - gy);
+    // ramen, med underkanten på fästena
+    if (vald) {
+      struktur(W / 2, gy - b / 2, b, vald.ikon, S.svarat && !S.ratt ? 0.1 : 0, c);
+    } else {
+      ring(left, gy - b, b, b, c.linje, 4);
+      g.fillStyle = c.damp; g.font = '600 ' + Math.round(b * 0.34) + 'px Helvetica, Arial';
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText('?', W / 2, gy - b / 2);
+    }
+    // lasten på ramen
+    vikt(W / 2, gy - b - 6, b * 0.62, c);
   }
 
   function ritaSkylt(c) {
@@ -255,9 +276,13 @@
   }
 
   function ritaFackverk(c) {
-    var b = Math.min(W * 0.62, H * 0.5);
-    var cx = W / 2, cy = H * 0.5, h = b * 0.34;
+    var b = Math.min(W * 0.62, H * 0.44);
+    var cx = W / 2, cy = H * 0.46, h = b * 0.34;
     var x0 = cx - b / 2, x1 = cx + b / 2, yt = cy - h / 2, yb = cy + h / 2;
+    // landfästen under underkanten
+    g.fillStyle = c.linje;
+    g.fillRect(x0 - b * 0.16, yb + 6, b * 0.16, H * 0.9 - yb - 6);
+    g.fillRect(x1, yb + 6, b * 0.16, H * 0.9 - yb - 6);
     bjälke(x0, yt, x1, yt, 12, c.krita);   // överkant
     bjälke(x0, yb, x1, yb, 12, c.krita);   // underkant
     var n = 4, i;
@@ -271,10 +296,15 @@
       else bjälke(xa, yt, xb, yb, 5, c.damp);
     }
     // last
-    vikt(cx, yt - 10, b * 0.34, c);
+    vikt(cx, yt - 8, b * 0.3, c);
+    // visa vilken del som avses när svaret är givet
     if (S.svarat) {
-      ring(x0 - 6, yt - 12, b + 12, 22, S.valt === 0 ? '#3E8E5A' : c.damp, 4);
-      ring(x0 - 6, yb - 10, b + 12, 22, S.valt === 1 ? '#3E8E5A' : c.damp, 4);
+      var fargO = S.valt === 0 ? '#3E8E5A' : c.damp;
+      var fargU = S.valt === 1 ? '#3E8E5A' : c.damp;
+      g.strokeStyle = fargO; g.lineWidth = 7; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(x0, yt); g.lineTo(x1, yt); g.stroke();
+      g.strokeStyle = fargU;
+      g.beginPath(); g.moveTo(x0, yb); g.lineTo(x1, yb); g.stroke();
     }
   }
 
@@ -300,48 +330,64 @@
   }
 
   function ritaContainer(vald, c) {
-    var b = Math.min(W * 0.46, H * 0.5);
+    var b = Math.min(W * 0.44, H * 0.46);
     var cx = W / 2, top = H * 0.1;
+    var cw = b, ch = b * 0.56;              // containerns mått
+    var cy = top + b * 0.62;                // containerns överkant
+    // kranarm som kroken hänger i
+    bjälke(cx - b * 0.62, top - 26, cx + b * 0.62, top - 26, 12, c.damp);
+    g.fillStyle = c.damp;
+    rr(cx - 15, top - 38, 30, 14, 4); g.fill();
+    // krok
     g.strokeStyle = c.krita; g.lineWidth = 6;
-    g.beginPath(); g.arc(cx, top, 12, Math.PI * 0.15, Math.PI * 0.85, true); g.stroke();
-    ritLinje(cx, top + 10, top + b * 0.7, vald, c);
-    g.fillStyle = c.accent; rr(cx - b * 0.5, top + b * 0.7, b, b * 0.6, 8); g.fill();
-    g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 3;
+    g.beginPath(); g.arc(cx, top, 13, Math.PI * 0.15, Math.PI * 0.85, true); g.stroke();
+    // linan ner till containern
+    ritLinje(cx, top + 10, cy, vald, c);
+    // containern
+    g.fillStyle = c.accent;
+    rr(cx - cw / 2, cy, cw, ch, 8); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 3;
     for (var i = 1; i < 4; i++) {
-      g.beginPath(); g.moveTo(cx - b * 0.5 + (b / 4) * i, top + b * 0.75);
-      g.lineTo(cx - b * 0.5 + (b / 4) * i, top + b * 1.25); g.stroke();
+      g.beginPath();
+      g.moveTo(cx - cw / 2 + (cw / 4) * i, cy + 6);
+      g.lineTo(cx - cw / 2 + (cw / 4) * i, cy + ch - 6);
+      g.stroke();
     }
-    vikt(cx, H * 0.95, b * 0.4, c);
-    g.strokeStyle = c.linje; g.lineWidth = 3;
-    g.beginPath(); g.moveTo(cx, top + b * 1.3); g.lineTo(cx, H * 0.95 - b * 0.35); g.stroke();
+    // lasten står på containern
+    g.fillStyle = '#fff';
+    g.font = '700 ' + Math.round(Math.min(ch * 0.34, cw / 5.4)) + 'px Helvetica, Arial';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('1000 kg', cx, cy + ch / 2);
   }
 
   function ritaLucka(vald, c) {
-    var b = Math.min(W * 0.6, H * 0.46);
-    var cx = W / 2, cy = H * 0.55;
-    g.strokeStyle = c.linje; g.lineWidth = 14;
-    g.beginPath(); g.moveTo(cx - b / 2, cy - b * 0.35); g.lineTo(cx - b / 2, cy + b * 0.35);
-    g.lineTo(cx + b / 2, cy + b * 0.35); g.lineTo(cx + b / 2, cy - b * 0.35); g.stroke();
-    bjälke(cx - b / 2, cy - b * 0.35, cx + b / 2, cy - b * 0.35, 14, c.linje);
-    // luckan
+    var b = Math.min(W * 0.52, H * 0.4);
+    var cx = W / 2, cy = H * 0.48;
+    var w = b, h = b * 0.62;
+    var x0 = cx - w / 2, y0 = cy - h / 2, x1 = cx + w / 2, y1 = cy + h / 2;
+    // öppningen i väggen: tjock ram runt hålet
+    g.strokeStyle = c.linje; g.lineWidth = 16;
+    g.beginPath(); g.rect(x0, y0, w, h); g.stroke();
+    // luckan sitter i öppningens nederkant
     var ik = vald ? vald.ikon : 'gummi';
-    g.save(); g.translate(cx, cy);
+    var ly = y1 - 4;
+    g.save(); g.translate(cx, ly);
     if (ik === 'gummi') {
-      g.strokeStyle = c.accent; g.lineWidth = 12; g.lineCap = 'round';
-      g.beginPath(); g.moveTo(-b * 0.5, 0);
-      g.bezierCurveTo(-b * 0.25, -14, b * 0.25, 14, b * 0.5, 0); g.stroke();
+      g.strokeStyle = c.accent; g.lineWidth = 13; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(-w * 0.42, 0);
+      g.bezierCurveTo(-w * 0.2, -13, w * 0.2, 13, w * 0.42, 0); g.stroke();
     } else if (ik === 'glas') {
-      g.fillStyle = 'rgba(143,182,198,.5)'; g.strokeStyle = '#8FB6C6'; g.lineWidth = 3;
-      g.fillRect(-b * 0.5, -8, b, 16); g.strokeRect(-b * 0.5, -8, b, 16);
+      g.fillStyle = 'rgba(143,182,198,.55)'; g.strokeStyle = '#8FB6C6'; g.lineWidth = 3;
+      g.fillRect(-w * 0.42, -8, w * 0.84, 16); g.strokeRect(-w * 0.42, -8, w * 0.84, 16);
     } else {
-      g.fillStyle = c.damp; g.fillRect(-b * 0.5, -9, b, 18);
+      g.fillStyle = c.damp; g.fillRect(-w * 0.42, -9, w * 0.84, 18);
     }
     g.restore();
-    // vattendroppar ovanför
+    // vatten som faller in genom öppningen
     g.fillStyle = 'rgba(90,150,180,.45)';
-    for (var i = 0; i < 5; i++) {
-      var x = cx - b * 0.4 + i * b * 0.2;
-      g.beginPath(); g.ellipse(x, cy - b * 0.55 + (i % 2) * 12, 4, 6, 0, 0, Math.PI * 2); g.fill();
+    for (var i = 0; i < 4; i++) {
+      var x = cx - w * 0.3 + i * w * 0.2;
+      g.beginPath(); g.ellipse(x, y0 + 18 + (i % 2) * 16, 4, 7, 0, 0, Math.PI * 2); g.fill();
     }
   }
 
@@ -387,6 +433,9 @@
       case 'konsol': return st('<path d="M24 10 L24 48 L62 48 Z" stroke="' + A + '" stroke-width="6"/>');
       case 'vajer': return st('<path d="M40 6 L40 44" stroke="' + A + '" stroke-width="4"/><path d="M34 44 h12" stroke="' + A + '" stroke-width="6"/><circle cx="40" cy="8" r="4" stroke="' + A + '" stroke-width="4"/>');
       case 'balk': return st('<rect x="12" y="26" width="56" height="12" rx="3" stroke="' + A + '" stroke-width="5"/>');
+      /* fackverk med över- respektive underkant markerad */
+      case 'overkant': return st('<path d="M12 42 H68" stroke="' + A + '" stroke-width="3" opacity=".55"/><path d="M12 42 L24 22 L36 42 L48 22 L60 42 L68 24" stroke="' + A + '" stroke-width="2" opacity=".55" fill="none"/><path d="M10 22 H70" stroke="' + A + '" stroke-width="8" stroke-linecap="round"/>');
+      case 'underkant': return st('<path d="M12 22 H68" stroke="' + A + '" stroke-width="3" opacity=".55"/><path d="M12 22 L24 42 L36 22 L48 42 L60 22 L68 40" stroke="' + A + '" stroke-width="2" opacity=".55" fill="none"/><path d="M10 42 H70" stroke="' + A + '" stroke-width="8" stroke-linecap="round"/>');
       case 'pelare': return st('<rect x="32" y="8" width="16" height="44" rx="3" stroke="' + A + '" stroke-width="5"/><path d="M16 8 h48" stroke="' + A + '" stroke-width="5"/>');
       case 'gummi': return st('<path d="M14 34 C24 14 34 50 44 30 C52 16 62 40 68 26" stroke="' + A + '" stroke-width="6"/>');
       case 'stal': return st('<path d="M20 12 C40 12 40 30 20 30 C40 30 40 48 20 48" stroke="' + A + '" stroke-width="5"/><path d="M60 12 C40 12 40 30 60 30 C40 30 40 48 60 48" stroke="' + A + '" stroke-width="5"/>');

@@ -60,8 +60,8 @@
       id: 6, niva: 2, scen: 'fackverk', typ: 'kraft',
       fraga: 'I fackverksbron: vilken del pressas ihop när lasten kommer på?',
       alternativ: [
-        { text: 'Överkanten', ikon: 'balk' },
-        { text: 'Underkanten', ikon: 'balk' }
+        { text: 'Överkanten', ikon: 'overkant' },
+        { text: 'Underkanten', ikon: 'underkant' }
       ],
       ratt: 0,
       forklaring: 'När bron böjs ner pressas överkanten ihop (tryckkraft) medan underkanten sträcks (dragkraft). Därför är de byggda för olika krafter.'
