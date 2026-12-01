@@ -65,3 +65,5 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;
   .svarsknapp{font-size:12px;min-height:96px}
   #svarstext{font-size:13px}
 }
+/* Kottens horn: innehallet borjar under de 80 x 80 px kotten har */
+#app{padding-top:28px}
