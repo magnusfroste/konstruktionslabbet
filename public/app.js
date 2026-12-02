@@ -198,8 +198,20 @@
     bjälke(vx, hy, vx + langd, hy, 11, c.krita);
     // boken på hyllan
     var bw = b * 0.5, bh = b * 0.44;
-    g.fillStyle = '#fff'; g.strokeStyle = c.krita; g.lineWidth = 3;
-    rr(vx + langd * 0.46, hy - bh - 7, bw, bh, 6); g.fill(); g.stroke();
+    var bx = vx + langd * 0.46, by = hy - bh - 7;
+    g.fillStyle = '#B5483A'; g.strokeStyle = c.krita; g.lineWidth = 3;
+    rr(bx, by, bw, bh, 6); g.fill(); g.stroke();
+    // a thick book lying down: pages between the covers, spine on the left
+    var kant = Math.max(5, bh * 0.16);
+    g.fillStyle = '#fff';
+    g.fillRect(bx + bw * 0.22, by + kant, bw * 0.78 - 3, bh - kant * 2);
+    g.strokeStyle = '#CFC6B4'; g.lineWidth = 1.5;
+    for (var sida = 1; sida < 5; sida++) {
+      var sy = by + kant + (bh - kant * 2) * sida / 5;
+      g.beginPath(); g.moveTo(bx + bw * 0.24, sy); g.lineTo(bx + bw - 4, sy); g.stroke();
+    }
+    g.fillStyle = '#E8B94A';
+    g.fillRect(bx + bw * 0.06, by + bh * 0.3, bw * 0.1, bh * 0.4);
     // konsolen under hyllan
     var ik = vald ? vald.ikon : 'vinkel';
     var lw = Math.max(7, b * 0.075);
@@ -437,10 +449,10 @@
       case 'overkant': return st('<path d="M12 42 H68" stroke="' + A + '" stroke-width="3" opacity=".55"/><path d="M12 42 L24 22 L36 42 L48 22 L60 42 L68 24" stroke="' + A + '" stroke-width="2" opacity=".55" fill="none"/><path d="M10 22 H70" stroke="' + A + '" stroke-width="8" stroke-linecap="round"/>');
       case 'underkant': return st('<path d="M12 22 H68" stroke="' + A + '" stroke-width="3" opacity=".55"/><path d="M12 22 L24 42 L36 22 L48 42 L60 22 L68 40" stroke="' + A + '" stroke-width="2" opacity=".55" fill="none"/><path d="M10 42 H70" stroke="' + A + '" stroke-width="8" stroke-linecap="round"/>');
       case 'pelare': return st('<rect x="32" y="8" width="16" height="44" rx="3" stroke="' + A + '" stroke-width="5"/><path d="M16 8 h48" stroke="' + A + '" stroke-width="5"/>');
-      case 'gummi': return st('<path d="M14 34 C24 14 34 50 44 30 C52 16 62 40 68 26" stroke="' + A + '" stroke-width="6"/>');
-      case 'stal': return st('<path d="M20 12 C40 12 40 30 20 30 C40 30 40 48 20 48" stroke="' + A + '" stroke-width="5"/><path d="M60 12 C40 12 40 30 60 30 C40 30 40 48 60 48" stroke="' + A + '" stroke-width="5"/>');
+      case 'gummi': return st('<path d="M16 30 C16 18 30 22 40 22 C50 22 64 18 64 30 C64 42 50 38 40 38 C30 38 16 42 16 30 Z" stroke="' + A + '" stroke-width="6"/>');
+      case 'stal': return st('<path d="M8 30 H18 M62 30 H72" stroke="' + A + '" stroke-width="5"/><path d="M18 30 C18 12 28 12 26 30 C24 48 34 48 34 30 C34 12 44 12 42 30 C40 48 50 48 50 30 C50 12 60 12 62 30" stroke="' + A + '" stroke-width="5"/>');
       case 'glas': return st('<rect x="20" y="10" width="40" height="40" rx="3" stroke="' + A + '" stroke-width="4" fill="rgba(143,182,198,.35)"/><path d="M28 42 L44 18" stroke="' + A + '" stroke-width="3"/>');
-      case 'lera': return st('<path d="M22 46 C16 34 28 26 34 30 C38 18 56 22 58 34 C68 38 62 50 50 48 Z" stroke="' + A + '" stroke-width="5"/>');
+      case 'lera': return st('<path d="M12 48 C12 36 20 24 32 22 C44 18 60 22 66 34 C70 42 68 48 66 48 Z" fill="#B08968" stroke="#8A6A4E" stroke-width="3"/><ellipse cx="30" cy="34" rx="7" ry="3" fill="#C9A587" stroke="none" transform="rotate(-20 30 34)"/>');
     }
     return st('');
   }
