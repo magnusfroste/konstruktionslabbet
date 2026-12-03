@@ -42,10 +42,10 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;
   max-width:75ch;margin-inline:auto;text-align:center}
 
 #startskarm,#klarskarm{position:fixed;inset:0;z-index:20;background:var(--papper);
-  display:grid;place-items:center;padding:24px;overflow:auto}
+  display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:24px;overflow:auto}
 #klarskarm{background:var(--papper)}
-.ark{max-width:640px}
-.ark h1{font-size:clamp(30px,6vh,46px);margin:0 0 10px}
+.ark{max-width:640px;width:100%} /* the text wraps inside a phone screen */
+.ark h1{font-size:min(clamp(30px,6vh,46px),7vw);margin:0 0 10px}
 .ark h2{font-size:clamp(24px,4vh,34px);margin:0 0 8px}
 .ingress{font-size:clamp(16px,2.3vh,20px);line-height:1.45;color:var(--damp);margin:0 0 12px}
 .punkter{margin:0 0 18px;padding-left:20px;color:var(--damp);font-size:clamp(15px,2vh,18px);line-height:1.5}
@@ -75,3 +75,6 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;
 .rost-kredit summary::-webkit-details-marker{display:none}
 .rost-kredit p{text-align:left;margin:6px 0 0}
 .rost-kredit{max-width:calc(100vw - 48px)}
+
+/* Kottens hörn: on a narrow screen the start text begins below its 80 × 80 px */
+@media (max-width:600px){#startskarm,#klarskarm{padding-top:88px}}
